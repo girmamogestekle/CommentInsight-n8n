@@ -284,12 +284,11 @@ GitHub Actions then regenerates the diagrams in `/diagrams` automatically.
 
 ## 👤 Author
 
-**Girma Moges Teklemariam**
+**Girma Teklemariam**
 AI Engineer | Software Engineer | LLM Applications & Workflow Automation
 
 - 💼 LinkedIn: [your-linkedin](https://linkedin.com/in/your-profile)
 - 🐙 GitHub: [@girmamogestekle](https://github.com/girmamogestekle)
-- 📧 Email: your.email@example.com
 
 > 💡 Available for freelance AI automation, LLM integration, and n8n workflow projects.
 

@@ -10,6 +10,8 @@
 
 **CommentInsight** collects user comments from platforms such as **YouTube**, analyzes them with **AI sentiment analysis**, and turns thousands of raw comments into clear audience insights: what people love, what they complain about, and what to do next.
 
+It is built as a set of **modular n8n workflows**: an API gateway, platform connectors, and an AI sentiment service powered by Claude.
+
 ---
 
 ## ✨ Features
@@ -47,8 +49,6 @@ Every comment response returns consistent pagination metadata:
 
 ## 🏗️ Architecture
 
-The original microservices map onto n8n workflows like this:
-
 ```mermaid
 flowchart LR
     Client["🧑‍💻 Client<br/><small>Postman / Frontend</small>"] --> GW["🚪 API Gateway<br/><small>Webhook workflow</small>"]
@@ -59,12 +59,22 @@ flowchart LR
     GW --> SEN["🤖 Sentiment Service<br/><small>Sub-workflow + Claude</small>"]
 ```
 
+| Component | n8n Implementation |
+|---|---|
+| API Gateway | **Webhook** workflow that exposes the REST endpoints |
+| Connector Router | **Switch** node that routes by `source` to a platform sub-workflow |
+| YouTube Connector | Sub-workflow (HTTP Request + token-based pagination) |
+| Sentiment Service | Sub-workflow (Anthropic Claude node) |
+| Shared Data Model | **Code** node that normalizes data into one comment model |
+| Secrets & Config | **n8n Credentials** (encrypted) + `.env` |
+| Resilience | Node-level **Retry On Fail**, **Batching**, and **Wait** nodes |
+
 ### Design Principles
 - **Separation of concerns:** one workflow per responsibility
 - **Shared data model:** every connector returns the same comment structure
 - **Platform abstraction:** adding a new source means adding one sub-workflow
 - **Secret management:** no keys in workflows or Git; all secrets live in n8n Credentials
-- **Environment isolation:** separate `.env` files for dev, qa, and prod
+- **Environment isolation:** separate `.env` files for dev, staging, and prod
 - **Scalable pagination:** token-based paging through YouTube's `nextPageToken`
 
 > 📌 A diagram of every workflow is generated automatically in [`/diagrams`](./diagrams) on each commit.
@@ -146,7 +156,7 @@ POST http://localhost:5678/webhook/api/sentiment/v1/analyze
 | Infrastructure | **Docker / Docker Compose** |
 | Secrets | **n8n Credentials** (encrypted with `N8N_ENCRYPTION_KEY`) |
 | CI/CD | **GitHub Actions**: auto-generated workflow diagrams |
-| Environments | dev, qa, prod |
+| Environments | dev, staging, prod |
 
 ---
 
@@ -246,14 +256,13 @@ GitHub Actions then regenerates the diagrams in `/diagrams` automatically.
 
 ---
 
-## 🧪 QA Perspective
+## 🧠 AI Engineering Highlights
 
-This project is also a showcase of QA-minded automation:
-- **Input validation:** the gateway rejects a missing `source`, an invalid URL, or a `pageSize` outside 1–100
-- **Edge cases:** videos with comments disabled, zero comments, deleted videos, and the last page
-- **Resilience:** retries and rate-limit handling for both the YouTube and Claude APIs
-- **Error workflow:** every failure is logged with context for debugging
-- **Repeatable tests:** a Postman collection for every endpoint (see `/docs`)
+- **Structured LLM output:** Claude returns validated JSON (sentiment, counts, summary, recommendation) that downstream nodes can parse reliably
+- **Prompt design:** video title and description are passed as context so the analysis understands what the comments refer to
+- **Batching & cost control:** comments are processed in batches to stay within token limits and keep API costs predictable
+- **Resilient API calls:** retries and rate-limit handling for both the YouTube and Claude APIs
+- **Extensible by design:** new platforms plug in as sub-workflows; an autonomous AI agent is on the roadmap
 
 ---
 
@@ -275,13 +284,14 @@ This project is also a showcase of QA-minded automation:
 
 ## 👤 Author
 
-**Girma Teklemariam**
-AI Engineer | Software Engineer | Test & Workflow Automation | AI Enthusiast
+**Girma Moges Teklemariam**
+AI Engineer | Software Engineer | LLM Applications & Workflow Automation
 
 - 💼 LinkedIn: [your-linkedin](https://linkedin.com/in/your-profile)
 - 🐙 GitHub: [@girmamogestekle](https://github.com/girmamogestekle)
+- 📧 Email: your.email@example.com
 
-> 💡 Available for freelance QA, AI Engineer, and n8n workflow automation projects.
+> 💡 Available for freelance AI automation, LLM integration, and n8n workflow projects.
 
 ---
 

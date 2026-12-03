@@ -1,0 +1,111 @@
+{
+  "name": "CommentInsight",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/commentThreads",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet,replies"
+            },
+            {
+              "name": "videoId",
+              "value": "={{ $json['YouTube URL'].match(/(?:v=|youtu\\.be\\/|shorts\\/|embed\\/|live\\/)([\\w-]{11})/)?.[1] }}"
+            },
+            {
+              "name": "maxResults",
+              "value": "100"
+            },
+            {
+              "name": "order",
+              "value": "relevance"
+            },
+            {
+              "name": "textFormat",
+              "value": "plainText"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "pageToken",
+                    "value": "={{ $response.body.nextPageToken }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.nextPageToken }}",
+              "limitPagesFetched": true,
+              "maxRequests": 5
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        400,
+        0
+      ],
+      "id": "897532d4-7eff-419a-ba23-42daa74279a6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "formTitle": "YouTube Comment Fetcher",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "YouTube URL",
+              "placeholder": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6fce405a-b127-4ff9-8d06-38e6fbfef9ed",
+      "name": "On form submission",
+      "webhookId": "1f3fe400-aae9-4032-8186-a4f7b571c649"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0c7ecf8d-1257-439e-bfd2-5db0b598328c",
+  "meta": {
+    "instanceId": "78abc02ff02ffef31a26ee5534884050cdffc1773cebf42b5f5a49b327b34c22"
+  },
+  "nodeGroups": [],
+  "id": "35VqoY4V9zo9zAx4",
+  "tags": []
+}
